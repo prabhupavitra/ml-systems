@@ -1,5 +1,4 @@
 import pytest
-
 from fraud_detection.inference.predictor import predict
 from fraud_detection.preprocess.pipeline import run_preprocessing
 from fraud_detection.train.trainer import train_model
