@@ -5,51 +5,16 @@ on:
     branches: [main]
   pull_request:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
-  detect-projects:
+  test:
     runs-on: ubuntu-latest
-    outputs:
-      projects: ${{ steps.filter.outputs.changes }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            ml-common:
-              - 'packages/ml_common/**'
-          list-files: json
-
-      - name: List projects to test
-        id: matrix
-        run: |
-          # Find all directories under projects/
-          ALL_PROJECTS=$(find projects -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | jq -R . | jq -s -c .)
-          echo "projects=$ALL_PROJECTS" >> $GITHUB_OUTPUT
-
-  pytest:
-    needs: detect-projects
-    if: ${{ needs.detect-projects.outputs.projects != '[]' }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        project: ${{ fromJson(needs.detect-projects.outputs.projects) }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-
-      - name: Sync project environment
-        run: uv sync --package ${{ matrix.project }} --all-extras
-
-      - name: Run Pytest
-        run: uv run --package ${{ matrix.project }} pytest projects/${{ matrix.project }}/test -m "not gpu"
+      - run: uv sync --all-packages
+      - run: uv run pytest

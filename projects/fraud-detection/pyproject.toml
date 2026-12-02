@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fraud-detection"
+dynamic = ["version"]
+description = "Fraud detection ML pipeline"
+requires-python = ">=3.11"
+dependencies = ["ml-common"]
+
+[tool.hatch.version]
+path = "fraud_detection/_version.py"
+
+[tool.uv.sources]
+ml-common = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "-v --cov=fraud_detection --cov-report=term-missing"
